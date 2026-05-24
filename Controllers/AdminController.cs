@@ -17,6 +17,14 @@ public class AdminController : Controller
         return View();
     }
 
+    // GET /Admin/HealthJson (AJAX endpoint for sidebar health indicator)
+    [HttpGet]
+    public async Task<IActionResult> HealthJson()
+    {
+        var health = await _api.GetHealthAsync();
+        return Json(health);
+    }
+
     // POST /Admin/Wipe
     [HttpPost]
     [ValidateAntiForgeryToken]

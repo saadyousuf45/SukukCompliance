@@ -154,4 +154,36 @@
     </form>
 </div>
 
+@section Scripts {
+<script>
+    var docChecks = document.querySelectorAll('input[name="documentIds"]');
+    var qChecks   = document.querySelectorAll('.q-check');
+    var runBtn    = document.getElementById('runBtn');
+    var summary   = document.getElementById('selectionSummary');
+
+    function updateState() {
+        var docCount = document.querySelectorAll('input[name="documentIds"]:checked').length;
+        var qCount   = document.querySelectorAll('.q-check:checked').length;
+        runBtn.disabled = docCount === 0;
+        var parts = [];
+        parts.push(docCount + ' document' + (docCount !== 1 ? 's' : ''));
+        if (qCount > 0) {
+            parts.push(qCount + ' question' + (qCount !== 1 ? 's' : ''));
+        } else {
+            parts.push('all questions');
+        }
+        summary.textContent = parts.join(', ');
+    }
+
+    docChecks.forEach(function (cb) { cb.addEventListener('change', updateState); });
+    qChecks.forEach(function (cb) { cb.addEventListener('change', updateState); });
+
+    function selectAll(checked) {
+        qChecks.forEach(function (cb) { cb.checked = checked; });
+        updateState();
+    }
+
+    updateState();
+</script>
+}
 

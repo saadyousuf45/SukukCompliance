@@ -22,7 +22,7 @@ public class ChecklistController : Controller
     }
 
     // GET /Checklist/Create
-    public IActionResult Create() => View(new ChecklistQuestionModel());
+    public IActionResult Create() => View("Edit", new ChecklistQuestionModel());
 
     // POST /Checklist/Create
     [HttpPost]
