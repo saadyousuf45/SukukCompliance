@@ -1,0 +1,101 @@
+/*
+ * site.css — global overrides & utility classes
+ * All core design tokens and component styles live in _Layout.cshtml <style>.
+ * This file adds Bootstrap overrides and print styles.
+ */
+
+/* ── Bootstrap resets ───────────────────────────────────────── */
+.form-check-input:checked {
+    background-color: var(--gold-400);
+    border-color: var(--gold-400);
+}
+
+.form-check-input:focus {
+    border-color: var(--gold-400);
+    box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.2);
+}
+
+/* ── Utilities ──────────────────────────────────────────────── */
+.w-100    { width: 100%; }
+.mt-3     { margin-top: 12px !important; }
+.ms-auto  { margin-left: auto !important; }
+.me-1     { margin-right: 4px !important; }
+.me-2     { margin-right: 8px !important; }
+.d-md-none { display: none; }
+
+@media (max-width: 768px) {
+    .d-md-none { display: inline-flex !important; }
+}
+
+/* ── Validation ─────────────────────────────────────────────── */
+.field-validation-error {
+    color: #e87070;
+    font-size: 12px;
+    display: block;
+    margin-top: 4px;
+}
+
+.input-validation-error {
+    border-color: rgba(217, 79, 79, 0.6) !important;
+}
+
+.validation-summary-errors ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.validation-summary-errors li {
+    color: #e87070;
+    font-size: 13px;
+    padding: 3px 0;
+}
+
+/* ── Tooltip ────────────────────────────────────────────────── */
+[title] { cursor: help; }
+
+/* ── Print ──────────────────────────────────────────────────── */
+@media print {
+    .sidebar,
+    .topbar,
+    .btn-gold,
+    .btn-ghost,
+    .btn-danger-soft,
+    form[method="post"] {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    .page-content {
+        padding: 0 !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .card {
+        background: #fff !important;
+        border: 1px solid #ccc !important;
+        page-break-inside: avoid;
+    }
+
+    .table-dark-custom thead th,
+    .table-dark-custom tbody td {
+        color: #000 !important;
+        border-color: #ccc !important;
+        background: #fff !important;
+    }
+
+    .badge-status {
+        border: 1px solid #999 !important;
+        color: #000 !important;
+        background: #eee !important;
+    }
+
+    h1, h2, h3, h4 { color: #000 !important; }
+}

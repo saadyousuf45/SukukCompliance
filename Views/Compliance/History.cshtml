@@ -1,0 +1,292 @@
+@model List<SukukCompliance.Models.ComplianceHistoryItem>
+@{
+    ViewData["Title"] = "Compliance History";
+    var doc = ViewBag.Document as SukukCompliance.Models.DocumentSummary;
+}
+
+<!-- Header -->
+<div style="display:flex; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
+    <a asp-action="Index" asp-controller="Documents"
+       style="color:var(--slate-400); font-size:13px;
+              display:flex; align-items:center; gap:5px;">
+        <i class="bi bi-arrow-left"></i> Documents
+    </a>
+    <span style="color:var(--navy-600);">/</span>
+
+    @if (doc != null)
+    {
+        <i class="bi bi-file-earmark-pdf" style="color:var(--gold-400);"></i>
+        <span style="color:var(--white); font-weight:500; font-size:13.5px;">
+            @doc.Filename
+        </span>
+        <span style="color:var(--navy-600);">/</span>
+    }
+
+    <span style="color:var(--white); font-weight:500;">Compliance History</span>
+
+    <div style="margin-left:auto; display:flex; gap:8px;">
+        @if (doc != null)
+        {
+            <a asp-action="Index" asp-controller="Compliance"
+               class="btn-gold" style="font-size:13px;">
+                <i class="bi bi-play-fill me-1"></i> New Check
+            </a>
+        }
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <!-- Empty State -->
+    <div class="card" style="text-align:center; padding:60px 24px;">
+        <i class="bi bi-clipboard2-x"
+           style="font-size:48px; color:var(--navy-600);
+                  display:block; margin-bottom:16px;"></i>
+        <div style="font-family:var(--font-display); font-size:18px;
+                     color:var(--white); margin-bottom:8px;">
+            No compliance checks yet
+        </div>
+        <div style="font-size:13px; color:var(--slate-400); margin-bottom:24px;">
+            Run your first AAOIFI SS-62 check against this document.
+        </div>
+        <a asp-action="Index" asp-controller="Compliance" class="btn-gold"
+           style="display:inline-block; padding:10px 24px;">
+            <i class="bi bi-play-fill me-1"></i> Run Compliance Check
+        </a>
+    </div>
+}
+else
+{
+    <!-- Summary ribbon -->
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                     border-radius:var(--radius); padding:12px 20px;
+                     display:flex; align-items:center; gap:10px;">
+            <i class="bi bi-clock-history" style="color:var(--gold-400); font-size:18px;"></i>
+            <div>
+                <div style="font-family:var(--font-display); font-size:20px;
+                             color:var(--white); font-weight:600;">
+                    @Model.Count
+                </div>
+                <div style="font-size:11px; text-transform:uppercase;
+                             letter-spacing:0.07em; color:var(--slate-400);">
+                    Total Checks
+                </div>
+            </div>
+        </div>
+
+        @{
+            var latest = Model.FirstOrDefault();
+            var latestScore = latest?.Summary?.Score ?? 0;
+            var scoreClass  = latestScore >= 80 ? "badge-compliant"
+                            : latestScore >= 60 ? "badge-review"
+                            : "badge-noncompliant";
+        }
+
+        @if (latest != null)
+        {
+            <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                         border-radius:var(--radius); padding:12px 20px;
+                         display:flex; align-items:center; gap:10px;">
+                <i class="bi bi-trophy" style="color:var(--gold-400); font-size:18px;"></i>
+                <div>
+                    <div style="font-size:20px; font-weight:600;">
+                        <span class="badge-status @scoreClass" style="font-size:16px;">
+                            @latestScore.ToString("0.0")%
+                        </span>
+                    </div>
+                    <div style="font-size:11px; text-transform:uppercase;
+                                 letter-spacing:0.07em; color:var(--slate-400); margin-top:2px;">
+                        Latest Score
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                         border-radius:var(--radius); padding:12px 20px;
+                         display:flex; align-items:center; gap:10px;">
+                <i class="bi bi-calendar3" style="color:var(--gold-400); font-size:18px;"></i>
+                <div>
+                    <div style="font-size:13px; color:var(--white); font-weight:500;">
+                        @latest.CreatedAt
+                    </div>
+                    <div style="font-size:11px; text-transform:uppercase;
+                                 letter-spacing:0.07em; color:var(--slate-400); margin-top:2px;">
+                        Last Run
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Score trend (sparkline) -->
+    @if (Model.Count > 1)
+    {
+        <div class="card" style="padding:18px 24px; margin-bottom:20px;">
+    <div style="font-size:12px; font-weight:600; text-transform:uppercase;
+                 letter-spacing:0.07em; color:var(--slate-400); margin-bottom:12px;">
+        Score Trend
+    </div>
+    <div style="position:relative; height:80px; width:100%;">
+        <canvas id="trendChart"></canvas>
+    </div>
+</div>
+    }
+
+    <!-- History Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+        <table class="table-dark-custom">
+            <thead>
+                <tr>
+                    <th>Check ID</th>
+                    <th>Type</th>
+                    <th>Run At</th>
+                    <th>Total</th>
+                    <th>Compliant</th>
+                    <th>Non-Compliant</th>
+                    <th>Review</th>
+                    <th>Score</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var s = item.Summary;
+                    var sc = s?.Score ?? 0;
+                    var scClass = sc >= 80 ? "badge-compliant"
+                                : sc >= 60 ? "badge-review"
+                                : "badge-noncompliant";
+
+                    <tr>
+                        <td>
+                            <span style="font-family:var(--font-mono);
+                                          font-size:12px; color:var(--gold-300);">
+                                #@item.Id
+                            </span>
+                        </td>
+                        <td>
+                            <span style="font-size:12px; color:var(--slate-400);">
+                                @item.CheckType
+                            </span>
+                        </td>
+                        <td style="font-size:12px; color:var(--slate-400);
+                                    white-space:nowrap;">
+                            @item.CreatedAt
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:13px;
+                                    text-align:center;">
+                            @(s?.Total ?? 0)
+                        </td>
+                        <td style="text-align:center;">
+                            <span style="color:#4dd494; font-family:var(--font-mono);
+                                          font-size:13px;">
+                                @(s?.Compliant ?? 0)
+                            </span>
+                        </td>
+                        <td style="text-align:center;">
+                            <span style="color:#e87070; font-family:var(--font-mono);
+                                          font-size:13px;">
+                                @(s?.NonCompliant ?? 0)
+                            </span>
+                        </td>
+                        <td style="text-align:center;">
+                            <span style="color:var(--gold-300); font-family:var(--font-mono);
+                                          font-size:13px;">
+                                @(s?.NeedsReview ?? 0)
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-status @scClass">
+                                @sc.ToString("0.0")%
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px;">
+                                <a asp-action="Results" asp-controller="Compliance"
+                                   asp-route-id="@item.Id"
+                                   class="btn-ghost"
+                                   style="font-size:12px; padding:4px 10px;">
+                                    <i class="bi bi-bar-chart-line"></i> View
+                                </a>
+
+                                <form asp-action="DeleteCheck" method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Delete check #@item.Id?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="checkId" value="@item.Id" />
+                                    <input type="hidden" name="docId"
+                                           value="@(doc?.Id ?? 0)" />
+                                    <button type="submit" class="btn-danger-soft">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+@if (Model.Count > 1)
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        var scores = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.AsEnumerable().Reverse()
+                     .Select(m => m.Summary != null ? m.Summary.Score : 0.0)
+                     .ToList()
+            )
+        );
+        var labels = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                Model.AsEnumerable().Reverse()
+                     .Select(m => "#" + m.Id)
+                     .ToList()
+            )
+        );
+
+        new Chart(document.getElementById('trendChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: scores,
+                    borderColor: '#d4a843',
+                    backgroundColor: 'rgba(212,168,67,0.08)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#d4a843',
+                    pointRadius: 4,
+                    tension: 0.35,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        ticks: { color: '#8fa3bf', font: { size: 11 } },
+                        grid:  { color: 'rgba(255,255,255,0.04)' }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: {
+                            color: '#8fa3bf',
+                            font: { size: 11 },
+                            callback: function(v) { return v + '%'; }
+                        },
+                        grid: { color: 'rgba(255,255,255,0.04)' }
+                    }
+                }
+            }
+        });
+    </script>
+}
+}

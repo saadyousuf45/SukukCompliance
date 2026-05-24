@@ -1,0 +1,157 @@
+@model SukukCompliance.Models.RunComplianceViewModel
+@{
+    ViewData["Title"] = "Run Compliance Check";
+}
+
+<div style="max-width:900px; margin:0 auto;">
+
+    <div style="margin-bottom:28px;">
+        <h1 style="font-size:24px; margin-bottom:6px;">AAOIFI SS-62 Compliance Check</h1>
+        <p style="color:var(--slate-400); font-size:13.5px; margin:0;">
+            Select one or more documents and optionally filter which questions to run.
+            The check runs asynchronously — you will be redirected to a live status page.
+        </p>
+    </div>
+
+    <form asp-action="RunAsync" asp-controller="Compliance" method="post" id="complianceForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+
+            <!-- Step 1: Documents -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header-custom">
+                        <h2 class="card-title">
+                            <span style="background:var(--gold-400); color:var(--navy-900);
+                                         width:22px; height:22px; border-radius:50%;
+                                         display:inline-flex; align-items:center;
+                                         justify-content:center; font-size:12px;
+                                         font-family:var(--font-body); font-weight:700;
+                                         margin-right:10px;">1</span>
+                            Select Documents
+                        </h2>
+                        <span style="font-size:12px; color:var(--slate-400);">
+                            @Model.Documents.Count available
+                        </span>
+                    </div>
+
+                    @if (!Model.Documents.Any())
+                    {
+                        <div style="text-align:center; padding:32px; color:var(--slate-400);">
+                            <i class="bi bi-inbox" style="font-size:32px; display:block;
+                                                           margin-bottom:10px; color:var(--navy-600);"></i>
+                            No documents found.
+                            <a asp-controller="Documents" asp-action="Index">Upload one first.</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            @foreach (var doc in Model.Documents)
+                            {
+                                <label style="display:flex; align-items:center; gap:12px;
+                                              background:var(--navy-900); border:1px solid var(--navy-700);
+                                              border-radius:var(--radius); padding:13px 16px;
+                                              cursor:pointer; transition:all 0.15s;"
+                                       class="doc-label">
+                                    <input type="checkbox" name="documentIds" value="@doc.Id"
+                                           style="width:16px; height:16px; accent-color:var(--gold-400);
+                                                  flex-shrink:0;" />
+                                    <i class="bi bi-file-earmark-pdf"
+                                       style="color:var(--gold-400); font-size:18px; flex-shrink:0;"></i>
+                                    <div style="flex:1; min-width:0;">
+                                        <div style="color:var(--white); font-weight:500;
+                                                     font-size:13.5px; white-space:nowrap;
+                                                     overflow:hidden; text-overflow:ellipsis;">
+                                            @doc.Filename
+                                        </div>
+                                        <div style="font-size:11px; color:var(--slate-400); margin-top:2px;">
+                                            @doc.ChunkCount chunks &nbsp;·&nbsp; uploaded @doc.UploadedAt
+                                        </div>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Step 2: Questions filter -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header-custom">
+                        <h2 class="card-title">
+                            <span style="background:var(--gold-400); color:var(--navy-900);
+                                         width:22px; height:22px; border-radius:50%;
+                                         display:inline-flex; align-items:center;
+                                         justify-content:center; font-size:12px;
+                                         font-family:var(--font-body); font-weight:700;
+                                         margin-right:10px;">2</span>
+                            Filter Questions
+                            <span style="font-family:var(--font-body); font-size:12px;
+                                         font-weight:400; color:var(--slate-400); margin-left:8px;">
+                                (optional — leave blank to run all @Model.Questions.Count active questions)
+                            </span>
+                        </h2>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn-ghost"
+                                    style="font-size:11px; padding:4px 10px;"
+                                    onclick="selectAll(true)">All</button>
+                            <button type="button" class="btn-ghost"
+                                    style="font-size:11px; padding:4px 10px;"
+                                    onclick="selectAll(false)">None</button>
+                        </div>
+                    </div>
+
+                    <!-- Group by section -->
+                    @foreach (var qGroup in Model.Questions.GroupBy(q => q.Section))
+{
+    <div style="margin-bottom:16px;">
+        <div style="font-size:11px; font-weight:600; letter-spacing:0.08em;
+                     text-transform:uppercase; color:var(--gold-400);
+                     margin-bottom:8px; padding-bottom:6px;
+                     border-bottom:1px solid var(--navy-700);">
+            @qGroup.Key
+            <span style="color:var(--navy-600); font-weight:400;
+                          margin-left:6px;">(@qGroup.Count())</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            @foreach (var q in qGroup)
+                                {
+                                    <label style="display:flex; align-items:center; gap:6px;
+                                                  background:var(--navy-900);
+                                                  border:1px solid var(--navy-700);
+                                                  border-radius:5px; padding:5px 10px;
+                                                  cursor:pointer; font-size:12px;
+                                                  color:var(--slate-300); transition:all 0.15s;"
+                                           class="q-label" title="@q.Question">
+                                        <input type="checkbox" name="questionIds" value="@q.Id"
+                                               class="q-check"
+                                               style="accent-color:var(--gold-400);" />
+                                        <span style="font-family:var(--font-mono);
+                                                      color:var(--gold-300);">@q.Id</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="col-12">
+                <div style="display:flex; align-items:center; justify-content:flex-end; gap:12px;">
+                    <span id="selectionSummary" style="font-size:13px; color:var(--slate-400);"></span>
+                    <button type="submit" class="btn-gold" id="runBtn"
+                            style="padding:11px 28px; font-size:14px;" disabled>
+                        <i class="bi bi-play-fill me-1"></i> Run Compliance Check
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+

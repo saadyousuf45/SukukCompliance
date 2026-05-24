@@ -1,0 +1,192 @@
+@model List<SukukCompliance.Models.DocumentSummary>
+@{
+    ViewData["Title"] = "Documents";
+}
+
+<div class="row g-4">
+
+    <!-- Upload Card -->
+    <div class="col-lg-4">
+        <div class="card" style="position:sticky; top:calc(var(--topbar-h) + 20px);">
+            <div class="card-header-custom">
+                <h2 class="card-title">
+                    <i class="bi bi-cloud-upload me-2" style="color:var(--gold-400)"></i>Upload Document
+                </h2>
+            </div>
+
+            <form asp-action="Upload" asp-controller="Documents"
+                  method="post" enctype="multipart/form-data" id="uploadForm">
+                @Html.AntiForgeryToken()
+
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <i class="bi bi-file-earmark-arrow-up"
+                       style="font-size:36px; color:var(--gold-400); display:block; margin-bottom:10px;"></i>
+                    <div style="color:var(--white); font-weight:500; margin-bottom:4px;">
+                        Drop file here or click to browse
+                    </div>
+                    <div style="font-size:12px; color:var(--slate-400);">
+                        PDF, DOCX — up to 100 MB
+                    </div>
+                    <div id="selectedFileName"
+                         style="margin-top:10px; font-size:13px;
+                                color:var(--gold-300); display:none;"></div>
+                </div>
+
+                <input type="file" id="fileInput" name="file"
+                       accept=".pdf,.docx,.doc"
+                       style="display:none;" onchange="onFileSelected(this)" />
+
+                <button type="submit" class="btn-gold w-100 mt-3" id="uploadBtn" disabled>
+                    <i class="bi bi-upload me-1"></i> Upload & Index
+                </button>
+
+                <!-- Progress -->
+                <div id="uploadProgress" style="display:none; margin-top:14px;">
+                    <div style="font-size:12px; color:var(--slate-400); margin-bottom:6px;">
+                        Processing document…
+                    </div>
+                    <div style="background:var(--navy-900); border-radius:4px; height:4px; overflow:hidden;">
+                        <div style="height:100%; background:var(--gold-400);
+                                    width:0%; border-radius:4px;
+                                    animation: indeterminate 1.5s ease infinite;"
+                             id="progressBar"></div>
+                    </div>
+                </div>
+            </form>
+
+            <style>
+                @@keyframes indeterminate {
+                    0%   { width:0%;   margin-left:0%; }
+                    50%  { width:60%;  margin-left:20%; }
+                    100% { width:0%;   margin-left:100%; }
+                }
+            </style>
+        </div>
+    </div>
+
+    <!-- Documents List -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header-custom">
+                <h2 class="card-title">
+                    <i class="bi bi-files me-2" style="color:var(--gold-400)"></i>
+                    Indexed Documents
+                    <span style="font-family:var(--font-body); font-size:12px;
+                                 font-weight:400; color:var(--slate-400); margin-left:8px;">
+                        @Model.Count document@(Model.Count != 1 ? "s" : "")
+                    </span>
+                </h2>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div style="text-align:center; padding:48px 24px; color:var(--slate-400);">
+                    <i class="bi bi-inbox" style="font-size:40px; display:block; margin-bottom:12px;
+                                                   color:var(--navy-600);"></i>
+                    <div style="font-weight:500; color:var(--slate-300); margin-bottom:6px;">
+                        No documents yet
+                    </div>
+                    <div style="font-size:13px;">
+                        Upload a Sukuk document to get started.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <table class="table-dark-custom">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Filename</th>
+                            <th>Chunks</th>
+                            <th>Uploaded</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model)
+                        {
+                            <tr>
+                                <td style="color:var(--navy-600); font-family:var(--font-mono);
+                                           font-size:12px;">@doc.Id</td>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:9px;">
+                                        <i class="bi bi-file-earmark-pdf"
+                                           style="color:var(--gold-400); font-size:16px; flex-shrink:0;"></i>
+                                        <span style="color:var(--white); font-weight:500;
+                                                     word-break:break-all;">@doc.Filename</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-family:var(--font-mono); color:var(--slate-400);
+                                                 font-size:13px;">@doc.ChunkCount</span>
+                                </td>
+                                <td style="font-size:12px; color:var(--slate-400); white-space:nowrap;">
+                                    @doc.UploadedAt
+                                </td>
+                                <td>
+                                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                        <a asp-action="Chat" asp-route-id="@doc.Id"
+                                           class="btn-ghost" style="font-size:12px; padding:5px 10px;">
+                                            <i class="bi bi-chat-dots"></i> Chat
+                                        </a>
+                                        <a asp-controller="Compliance" asp-action="History"
+                                           asp-route-docId="@doc.Id"
+                                           class="btn-ghost" style="font-size:12px; padding:5px 10px;">
+                                            <i class="bi bi-clock-history"></i> History
+                                        </a>
+                                        <form asp-action="Delete" method="post" style="display:inline;"
+                                              onsubmit="return confirm('Delete \'@doc.Filename\'? This cannot be undone.')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@doc.Id" />
+                                            <button type="submit" class="btn-danger-soft">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function onFileSelected(input) {
+        const nameEl  = document.getElementById('selectedFileName');
+        const btn     = document.getElementById('uploadBtn');
+        if (input.files.length > 0) {
+            nameEl.textContent = '📄 ' + input.files[0].name;
+            nameEl.style.display = 'block';
+            btn.disabled = false;
+        } else {
+            nameEl.style.display = 'none';
+            btn.disabled = true;
+        }
+    }
+
+    // Drag & drop
+    const zone = document.getElementById('uploadZone');
+    zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const input = document.getElementById('fileInput');
+        input.files = e.dataTransfer.files;
+        onFileSelected(input);
+    });
+
+    // Show progress bar on submit
+    document.getElementById('uploadForm').addEventListener('submit', function () {
+        document.getElementById('uploadProgress').style.display = 'block';
+        document.getElementById('uploadBtn').disabled = true;
+        document.getElementById('uploadBtn').innerHTML =
+            '<i class="bi bi-hourglass-split me-1"></i> Uploading…';
+    });
+</script>
+}

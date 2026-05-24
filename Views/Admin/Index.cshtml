@@ -1,0 +1,308 @@
+@{
+    ViewData["Title"] = "Admin";
+    var health = ViewBag.Health as Dictionary<string, object?>;
+    var isHealthy = health?.GetValueOrDefault("status")?.ToString() == "healthy";
+}
+
+<div style="max-width:800px; margin:0 auto;">
+
+    <div style="margin-bottom:28px;">
+        <h1 style="font-size:22px; margin:0 0 6px;">System Administration</h1>
+        <p style="color:var(--slate-400); font-size:13.5px; margin:0;">
+            Monitor API health and manage system-level operations.
+        </p>
+    </div>
+
+    <!-- API Health Card -->
+    <div class="card" style="margin-bottom:20px;">
+        <div class="card-header-custom">
+            <h2 class="card-title">
+                <i class="bi bi-heart-pulse me-2" style="color:var(--gold-400)"></i>
+                API Health
+            </h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="badge-status @(isHealthy ? "badge-compliant" : "badge-noncompliant")">
+                    <i class="bi bi-@(isHealthy ? "check-circle" : "x-circle")"></i>
+                    @(isHealthy ? "Online" : "Offline")
+                </span>
+                <button class="btn-ghost" style="font-size:12px;"
+                        onclick="location.reload()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        @if (health != null && health.Any())
+        {
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+                         gap:12px;">
+                @foreach (var kv in health)
+                {
+                    <div style="background:var(--navy-900); border:1px solid var(--navy-700);
+                                 border-radius:var(--radius); padding:14px 16px;">
+                        <div style="font-size:11px; text-transform:uppercase;
+                                     letter-spacing:0.07em; color:var(--slate-400);
+                                     margin-bottom:6px; font-weight:500;">
+                            @kv.Key
+                        </div>
+                        <div style="font-family:var(--font-mono); font-size:13px;">
+                            @if (kv.Key == "status")
+                            {
+                                var isOk = kv.Value?.ToString() == "healthy";
+                                <span style="color:@(isOk ? "#4dd494" : "#e87070")">
+                                    @kv.Value
+                                </span>
+                            }
+                            else if (kv.Key == "pgvector")
+                            {
+                                var enabled = kv.Value?.ToString()?.ToLower() == "true";
+                                <span style="color:@(enabled ? "#4dd494" : "var(--slate-400)")">
+                                    @(enabled ? "enabled" : "disabled")
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--slate-300);">@kv.Value</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="text-align:center; padding:32px; color:var(--slate-400);">
+                <i class="bi bi-wifi-off"
+                   style="font-size:36px; display:block;
+                          margin-bottom:12px; color:var(--navy-600);"></i>
+                <div style="color:var(--white); font-weight:500; margin-bottom:6px;">
+                    Cannot reach the Flask API
+                </div>
+                <div style="font-size:13px;">
+                    Make sure the backend is running on
+                    <code style="color:var(--gold-300);">localhost:5000</code>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- System Info Card -->
+    <div class="card" style="margin-bottom:20px;">
+        <div class="card-header-custom">
+            <h2 class="card-title">
+                <i class="bi bi-info-circle me-2" style="color:var(--gold-400)"></i>
+                System Info
+            </h2>
+        </div>
+
+        <table class="table-dark-custom">
+            <tbody>
+                <tr>
+                    <td style="width:200px; color:var(--slate-400); font-size:12px;
+                                text-transform:uppercase; letter-spacing:0.06em;
+                                font-weight:500;">
+                        .NET Version
+                    </td>
+                    <td style="font-family:var(--font-mono); font-size:13px;
+                                color:var(--slate-300);">
+                        @System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color:var(--slate-400); font-size:12px;
+                                text-transform:uppercase; letter-spacing:0.06em;
+                                font-weight:500;">
+                        Environment
+                    </td>
+                    <td style="font-family:var(--font-mono); font-size:13px;
+                                color:var(--slate-300);">
+                        @System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                        ?? "Production"
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color:var(--slate-400); font-size:12px;
+                                text-transform:uppercase; letter-spacing:0.06em;
+                                font-weight:500;">
+                        Server Time
+                    </td>
+                    <td style="font-family:var(--font-mono); font-size:13px;
+                                color:var(--slate-300);">
+                        @DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color:var(--slate-400); font-size:12px;
+                                text-transform:uppercase; letter-spacing:0.06em;
+                                font-weight:500;">
+                        API Base URL
+                    </td>
+                    <td style="font-family:var(--font-mono); font-size:13px;
+                                color:var(--gold-300);">
+                        @(System.Environment.GetEnvironmentVariable("ApiSettings__BaseUrl")
+                          ?? "http://localhost:5000")
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card"
+         style="border-color:rgba(217,79,79,0.35);">
+
+        <div class="card-header-custom"
+             style="border-color:rgba(217,79,79,0.2); margin-bottom:0;">
+            <h2 class="card-title" style="color:#e87070;">
+                <i class="bi bi-exclamation-octagon me-2"></i>Danger Zone
+            </h2>
+        </div>
+
+        <!-- Wipe row -->
+        <div style="padding:20px 0 10px;
+                     border-bottom:1px solid rgba(217,79,79,0.12);">
+            <div style="display:flex; align-items:flex-start;
+                         justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:200px;">
+                    <div style="font-size:14px; font-weight:500;
+                                 color:var(--white); margin-bottom:4px;">
+                        Wipe All Data
+                    </div>
+                    <div style="font-size:13px; color:var(--slate-400); line-height:1.6;">
+                        Permanently deletes <strong style="color:#e87070;">all documents,
+                        embeddings, compliance checks, and results</strong> from the database.
+                        Checklist questions are preserved.
+                        <br/>This action <strong style="color:#e87070;">cannot be undone.</strong>
+                    </div>
+                </div>
+                <button class="btn-danger-soft"
+                        style="padding:9px 18px; font-size:13px; flex-shrink:0;"
+                        onclick="showWipeModal()">
+                    <i class="bi bi-database-x me-1"></i> Wipe Database
+                </button>
+            </div>
+        </div>
+
+        <div style="padding-top:14px;">
+            <div style="font-size:12px; color:var(--navy-600);
+                         display:flex; align-items:center; gap:6px;">
+                <i class="bi bi-shield-lock"></i>
+                Destructive operations require explicit confirmation.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Wipe Confirmation Modal -->
+<div id="wipeModal"
+     style="display:none; position:fixed; inset:0; z-index:999;
+            background:rgba(8,14,26,0.85); backdrop-filter:blur(4px);
+            align-items:center; justify-content:center;">
+    <div style="background:var(--navy-800); border:1px solid rgba(217,79,79,0.4);
+                 border-radius:10px; padding:32px; max-width:440px; width:90%;
+                 animation:popIn 0.2s ease both;">
+
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="font-size:48px; margin-bottom:12px;">⚠️</div>
+            <h2 style="font-size:18px; color:#e87070; margin:0 0 8px;">
+                Confirm Database Wipe
+            </h2>
+            <p style="font-size:13px; color:var(--slate-400); margin:0; line-height:1.6;">
+                This will permanently delete all documents, embeddings, and compliance
+                results. This action <strong style="color:#e87070;">cannot be undone.</strong>
+            </p>
+        </div>
+
+        <form asp-action="Wipe" asp-controller="Admin" method="post" id="wipeForm">
+            @Html.AntiForgeryToken()
+
+            <label class="form-label-dark" for="confirmInput">
+                Type <strong style="color:#e87070; letter-spacing:0.05em;">WIPE</strong>
+                to confirm
+            </label>
+            <input type="text" name="confirm" id="confirmInput"
+                   class="form-control-dark"
+                   placeholder="WIPE"
+                   autocomplete="off"
+                   oninput="validateWipeInput(this)"
+                   style="text-align:center; font-family:var(--font-mono);
+                          font-size:16px; letter-spacing:0.1em;
+                          border-color:rgba(217,79,79,0.4);" />
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button type="button" class="btn-ghost"
+                        style="flex:1;"
+                        onclick="hideWipeModal()">
+                    Cancel
+                </button>
+                <button type="submit" id="wipeConfirmBtn"
+                        class="btn-danger-soft"
+                        style="flex:1; padding:10px; font-size:13px;
+                               opacity:0.4; pointer-events:none;"
+                        disabled>
+                    <i class="bi bi-database-x me-1"></i> Wipe Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+<style>
+    @@keyframes popIn {
+        from { transform:scale(0.92); opacity:0; }
+        to   { transform:scale(1);    opacity:1; }
+    }
+</style>
+}
+
+@section Scripts {
+<script>
+    function showWipeModal() {
+        const modal = document.getElementById('wipeModal');
+        modal.style.display = 'flex';
+        setTimeout(() => document.getElementById('confirmInput').focus(), 100);
+    }
+
+    function hideWipeModal() {
+        document.getElementById('wipeModal').style.display = 'none';
+        document.getElementById('confirmInput').value = '';
+        validateWipeInput(document.getElementById('confirmInput'));
+    }
+
+    function validateWipeInput(input) {
+        const btn  = document.getElementById('wipeConfirmBtn');
+        const valid = input.value.trim() === 'WIPE';
+        btn.disabled = !valid;
+        btn.style.opacity = valid ? '1' : '0.4';
+        btn.style.pointerEvents = valid ? 'auto' : 'none';
+        input.style.borderColor = input.value.length > 0
+            ? (valid ? 'var(--success)' : 'rgba(217,79,79,0.6)')
+            : 'rgba(217,79,79,0.4)';
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('wipeModal').addEventListener('click', function(e) {
+        if (e.target === this) hideWipeModal();
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') hideWipeModal();
+    });
+
+    // Live health ping every 15s
+    async function pingHealth() {
+        try {
+            const r = await fetch('/Admin/HealthJson',
+                { signal: AbortSignal.timeout(4000) });
+            const badge = document.querySelector('.badge-status');
+            if (badge && r.ok) {
+                badge.className = 'badge-status badge-compliant';
+                badge.innerHTML = '<i class="bi bi-check-circle"></i> Online';
+            }
+        } catch { /* silent */ }
+    }
+    setInterval(pingHealth, 15000);
+</script>
+}

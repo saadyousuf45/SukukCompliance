@@ -1,0 +1,277 @@
+@model SukukCompliance.Models.ChecklistQuestionModel
+@{
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isNew ? "Add Question" : $"Edit Question — {Model.Id}";
+}
+
+<div style="max-width:700px; margin:0 auto;">
+
+    <!-- Breadcrumb -->
+    <div style="display:flex; align-items:center; gap:10px;
+                 margin-bottom:24px; font-size:13px;">
+        <a asp-action="Index" asp-controller="Checklist"
+           style="color:var(--slate-400); display:flex; align-items:center; gap:5px;">
+            <i class="bi bi-arrow-left"></i> Checklist
+        </a>
+        <span style="color:var(--navy-600);">/</span>
+        <span style="color:var(--white);">@(isNew ? "New Question" : Model.Id)</span>
+    </div>
+
+    <div class="card">
+        <div class="card-header-custom">
+            <h2 class="card-title">
+                <i class="bi bi-@(isNew ? "plus-circle" : "pencil-square") me-2"
+                   style="color:var(--gold-400)"></i>
+                @(isNew ? "Add New Question" : $"Edit Question {Model.Id}")
+            </h2>
+            @if (!isNew)
+            {
+                <span style="font-family:var(--font-mono); font-size:12px;
+                              color:var(--gold-300); background:var(--navy-900);
+                              border:1px solid var(--navy-700);
+                              border-radius:4px; padding:3px 10px;">
+                    @Model.Id
+                </span>
+            }
+        </div>
+
+        <form asp-action="@(isNew ? "Create" : "Edit")"
+              asp-route-id="@Model.Id"
+              method="post" id="questionForm">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 style="color:#e87070; font-size:13px; margin-bottom:14px;"></div>
+
+            <div style="display:flex; flex-direction:column; gap:20px;">
+
+                <!-- Row 1: ID + Weight -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div>
+                        <label class="form-label-dark" for="Id">
+                            Question ID
+                            @if (isNew)
+                            {
+                                <span style="color:var(--danger); margin-left:2px;">*</span>
+                            }
+                        </label>
+                        @if (isNew)
+{
+    <input asp-for="Id"
+           class="form-control-dark"
+           placeholder="e.g. A1, B12, M3" />
+}
+else
+{
+    <input asp-for="Id"
+           class="form-control-dark"
+           readonly
+           style="opacity:0.6; cursor:not-allowed;" />
+}
+                        <span asp-validation-for="Id"
+                              style="color:#e87070; font-size:12px;"></span>
+                        @if (isNew)
+                        {
+                            <div style="font-size:11px; color:var(--slate-400); margin-top:4px;">
+                                Must start with a letter (A–M) followed by digits.
+                            </div>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="form-label-dark" for="Weight">
+                            Weight
+                            <span style="color:var(--danger); margin-left:2px;">*</span>
+                        </label>
+                        <input asp-for="Weight" type="number"
+                               class="form-control-dark"
+                               min="0" max="100"
+                               placeholder="0–100" />
+                        <span asp-validation-for="Weight"
+                              style="color:#e87070; font-size:12px;"></span>
+                        <div style="font-size:11px; color:var(--slate-400); margin-top:4px;">
+                            Used to calculate the overall compliance score.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Section + Subsection -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div>
+                        <label class="form-label-dark" for="Section">
+                            Section
+                            <span style="color:var(--danger); margin-left:2px;">*</span>
+                        </label>
+                        <input asp-for="Section"
+                               class="form-control-dark"
+                               placeholder="e.g. Sukuk Issuance Requirements"
+                               list="sectionSuggestions" />
+                        <datalist id="sectionSuggestions">
+                            <option value="Sukuk Issuance Requirements" />
+                            <option value="Asset-Backed Sukuk" />
+                            <option value="Asset-Based Sukuk" />
+                            <option value="Shariah Compliance" />
+                            <option value="Disclosure Requirements" />
+                            <option value="Profit Distribution" />
+                            <option value="Redemption Provisions" />
+                        </datalist>
+                        <span asp-validation-for="Section"
+                              style="color:#e87070; font-size:12px;"></span>
+                    </div>
+
+                    <div>
+                        <label class="form-label-dark" for="Subsection">
+                            Subsection
+                            <span style="color:var(--danger); margin-left:2px;">*</span>
+                        </label>
+                        <input asp-for="Subsection"
+                               class="form-control-dark"
+                               placeholder="e.g. Eligibility, Documentation" />
+                        <span asp-validation-for="Subsection"
+                              style="color:#e87070; font-size:12px;"></span>
+                    </div>
+                </div>
+
+                <!-- Question text -->
+                <div>
+                    <label class="form-label-dark" for="Question">
+                        Question Text
+                        <span style="color:var(--danger); margin-left:2px;">*</span>
+                    </label>
+                    <textarea asp-for="Question"
+                              class="form-control-dark"
+                              rows="4"
+                              placeholder="Enter the full compliance question…"
+                              style="resize:vertical;"></textarea>
+                    <span asp-validation-for="Question"
+                          style="color:#e87070; font-size:12px;"></span>
+                    <div style="font-size:11px; color:var(--slate-400); margin-top:4px;">
+                        <span id="charCount">0</span> characters
+                    </div>
+                </div>
+
+                <!-- Row 3: Status Type + Reference -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <div>
+                        <label class="form-label-dark" for="StatusType">Status Type</label>
+                        <select asp-for="StatusType" class="form-control-dark">
+                            <option value="Weighted">Weighted</option>
+                            <option value="Mandatory">Mandatory</option>
+                            <option value="Informational">Informational</option>
+                        </select>
+                        <span asp-validation-for="StatusType"
+                              style="color:#e87070; font-size:12px;"></span>
+                    </div>
+
+                    <div>
+                        <label class="form-label-dark" for="Reference">
+                            Reference
+                            <span style="font-weight:400; text-transform:none;
+                                          letter-spacing:0; color:var(--navy-600);">
+                                (optional)
+                            </span>
+                        </label>
+                        <input asp-for="Reference"
+                               class="form-control-dark"
+                               placeholder="e.g. SS-62 Para 3/2/1" />
+                    </div>
+                </div>
+
+                <!-- Active toggle (edit mode only) -->
+                @if (!isNew)
+                {
+                    <div style="display:flex; align-items:center; gap:12px;
+                                 padding:14px 16px; background:var(--navy-900);
+                                 border:1px solid var(--navy-700); border-radius:var(--radius);">
+                        <label class="form-label-dark" style="margin:0; flex:1;">
+                            Active Status
+                            <div style="font-size:11px; color:var(--slate-400);
+                                         font-weight:400; text-transform:none;
+                                         letter-spacing:0; margin-top:2px;">
+                                Inactive questions are excluded from compliance checks.
+                            </div>
+                        </label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input asp-for="IsActive" type="checkbox"
+                                   id="isActiveToggle"
+                                   style="width:18px; height:18px;
+                                          accent-color:var(--gold-400);" />
+                            <label for="isActiveToggle"
+                                   style="font-size:13px; color:var(--white);
+                                          cursor:pointer; margin:0;">
+                                Include in compliance checks
+                            </label>
+                        </div>
+                    </div>
+                }
+
+                <!-- Buttons -->
+                <div style="display:flex; align-items:center;
+                             justify-content:flex-end; gap:10px;
+                             padding-top:8px; border-top:1px solid var(--navy-700);">
+                    <a asp-action="Index" asp-controller="Checklist"
+                       class="btn-ghost">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn-gold"
+                            style="padding:10px 24px;">
+                        <i class="bi bi-@(isNew ? "plus-lg" : "check-lg") me-1"></i>
+                        @(isNew ? "Create Question" : "Save Changes")
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Danger zone (edit only) -->
+    @if (!isNew)
+    {
+        <div class="card" style="border-color:rgba(217,79,79,0.3); margin-top:4px;">
+            <div class="card-header-custom" style="border-color:rgba(217,79,79,0.2);">
+                <h2 class="card-title" style="color:#e87070;">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Danger Zone
+                </h2>
+            </div>
+            <div style="display:flex; align-items:center;
+                         justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div>
+                    <div style="font-size:13.5px; color:var(--white); font-weight:500;">
+                        Delete this question
+                    </div>
+                    <div style="font-size:12px; color:var(--slate-400); margin-top:2px;">
+                        This permanently removes question @Model.Id from the checklist.
+                    </div>
+                </div>
+                <form asp-action="Delete" asp-controller="Checklist" method="post"
+                      onsubmit="return confirm('Permanently delete question @Model.Id?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn-danger-soft"
+                            style="padding:8px 16px; font-size:13px;">
+                        <i class="bi bi-trash3 me-1"></i> Delete Question
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    // Character counter
+    const textarea  = document.querySelector('textarea[name="Question"]');
+    const charCount = document.getElementById('charCount');
+    function updateCount() {
+        charCount.textContent = textarea.value.length;
+    }
+    textarea.addEventListener('input', updateCount);
+    updateCount();
+
+    // Auto-resize textarea
+    textarea.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+</script>
+}

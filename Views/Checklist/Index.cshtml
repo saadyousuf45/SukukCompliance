@@ -1,0 +1,228 @@
+@model List<SukukCompliance.Models.ChecklistQuestionModel>
+@{
+    ViewData["Title"] = "Checklist Questions";
+    var stats   = ViewBag.Stats as SukukCompliance.Models.ChecklistStats;
+    var activeOnly = (bool)(ViewBag.ActiveOnly ?? false);
+}
+
+<!-- Header -->
+<div style="display:flex; align-items:center; justify-content:space-between;
+             flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+    <div>
+        <h1 style="font-size:22px; margin:0 0 4px;">SS-62 Checklist Questions</h1>
+        <p style="color:var(--slate-400); font-size:13px; margin:0;">
+            Manage the AAOIFI SS-62 compliance questions used in every check.
+        </p>
+    </div>
+    <a asp-action="Create" asp-controller="Checklist" class="btn-gold">
+        <i class="bi bi-plus-lg me-1"></i> Add Question
+    </a>
+</div>
+
+<!-- Stats Row -->
+@if (stats != null)
+{
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+        <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                     border-radius:var(--radius); padding:12px 20px; min-width:110px;">
+            <div style="font-family:var(--font-display); font-size:22px;
+                         color:var(--white); font-weight:600;">@stats.Total</div>
+            <div style="font-size:11px; text-transform:uppercase;
+                         letter-spacing:0.07em; color:var(--slate-400);">Total</div>
+        </div>
+        <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                     border-radius:var(--radius); padding:12px 20px; min-width:110px;">
+            <div style="font-family:var(--font-display); font-size:22px;
+                         color:#4dd494; font-weight:600;">@stats.Active</div>
+            <div style="font-size:11px; text-transform:uppercase;
+                         letter-spacing:0.07em; color:var(--slate-400);">Active</div>
+        </div>
+        <div style="background:var(--navy-800); border:1px solid var(--navy-700);
+                     border-radius:var(--radius); padding:12px 20px; min-width:110px;">
+            <div style="font-family:var(--font-display); font-size:22px;
+                         color:var(--slate-400); font-weight:600;">@stats.Inactive</div>
+            <div style="font-size:11px; text-transform:uppercase;
+                         letter-spacing:0.07em; color:var(--slate-400);">Inactive</div>
+        </div>
+    </div>
+}
+
+<!-- Toolbar -->
+<div class="card" style="padding:12px 18px; margin-bottom:14px;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+
+        <!-- Search -->
+        <input type="text" id="searchInput"
+               class="form-control-dark"
+               placeholder="Search questions, IDs or sections…"
+               style="width:260px; padding:7px 11px; font-size:13px;"
+               oninput="applyFilters()" />
+
+        <!-- Section filter -->
+        <select id="sectionFilter" class="form-control-dark"
+                style="width:180px; padding:7px 11px; font-size:13px;"
+                onchange="applyFilters()">
+            <option value="">All sections</option>
+            @if (stats?.BySection != null)
+            {
+                @foreach (var sec in stats.BySection.Keys)
+                {
+                    <option value="@sec">@sec</option>
+                }
+            }
+        </select>
+
+        <!-- Active toggle -->
+        <label style="display:flex; align-items:center; gap:8px;
+                        font-size:13px; color:var(--slate-300); cursor:pointer;">
+            <input type="checkbox" id="activeOnlyToggle"
+                   style="accent-color:var(--gold-400); width:15px; height:15px;"
+                   @(activeOnly ? "checked" : "")
+                   onchange="window.location.href='/Checklist?activeOnly=' + this.checked" />
+            Active only
+        </label>
+
+        <span id="visibleCount"
+              style="margin-left:auto; font-size:12px; color:var(--slate-400);"></span>
+    </div>
+</div>
+
+<!-- Table -->
+@if (!Model.Any())
+{
+    <div class="card" style="text-align:center; padding:56px 24px;">
+        <i class="bi bi-list-check"
+           style="font-size:44px; color:var(--navy-600);
+                  display:block; margin-bottom:14px;"></i>
+        <div style="font-family:var(--font-display); font-size:18px;
+                     color:var(--white); margin-bottom:8px;">
+            No questions found
+        </div>
+        <div style="font-size:13px; color:var(--slate-400); margin-bottom:22px;">
+            Add your first SS-62 checklist question to get started.
+        </div>
+        <a asp-action="Create" class="btn-gold" style="display:inline-block; padding:10px 22px;">
+            <i class="bi bi-plus-lg me-1"></i> Add Question
+        </a>
+    </div>
+}
+else
+{
+    <div class="card" style="padding:0; overflow:hidden;">
+        <table class="table-dark-custom" id="questionTable">
+            <thead>
+                <tr>
+                    <th style="width:70px;">ID</th>
+                    <th style="width:160px;">Section</th>
+                    <th>Question</th>
+                    <th style="width:100px;">Type</th>
+                    <th style="width:70px;">Weight</th>
+                    <th style="width:80px;">Status</th>
+                    <th style="width:130px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                @foreach (var q in Model)
+                {
+                    <tr class="q-row"
+                        data-section="@q.Section"
+                        data-search="@($"{q.Id} {q.Section} {q.Subsection} {q.Question}".ToLower())"
+                        style="@(!q.IsActive ? "opacity:0.5;" : "")">
+
+                        <td>
+                            <span style="font-family:var(--font-mono); font-size:12px;
+                                          color:var(--gold-300);">
+                                @q.Id
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-size:12px; color:var(--white);
+                                         font-weight:500; line-height:1.3;">
+                                @q.Section
+                            </div>
+                            <div style="font-size:11px; color:var(--slate-400);
+                                         margin-top:1px;">
+                                @q.Subsection
+                            </div>
+                        </td>
+                        <td style="font-size:13px; color:var(--slate-300);
+                                    line-height:1.5; max-width:380px;">
+                            <div style="overflow:hidden; display:-webkit-box;
+                                         -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+                                @q.Question
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-size:11px; background:var(--navy-900);
+                                          border:1px solid var(--navy-700);
+                                          border-radius:4px; padding:2px 8px;
+                                          color:var(--slate-400);">
+                                @q.StatusType
+                            </span>
+                        </td>
+                        <td style="font-family:var(--font-mono); font-size:13px;
+                                    text-align:center; color:var(--slate-400);">
+                            @q.Weight
+                        </td>
+                        <td>
+                            <!-- Toggle active -->
+                            <form asp-action="Toggle" method="post" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@q.Id" />
+                                <input type="hidden" name="active" value="@(!q.IsActive)" />
+                                <button type="submit"
+                                        class="badge-status @(q.IsActive ? "badge-compliant" : "badge-na")"
+                                        style="border:none; cursor:pointer; font-size:11px;"
+                                        title="@(q.IsActive ? "Click to deactivate" : "Click to activate")">
+                                    @(q.IsActive ? "Active" : "Inactive")
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:5px;">
+                                <a asp-action="Edit" asp-route-id="@q.Id"
+                                   class="btn-ghost"
+                                   style="font-size:11px; padding:4px 9px;">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Delete" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Delete question @q.Id?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@q.Id" />
+                                    <button type="submit" class="btn-danger-soft"
+                                            style="padding:4px 9px;">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+<script>
+    function applyFilters() {
+        const search  = document.getElementById('searchInput').value.toLowerCase();
+        const section = document.getElementById('sectionFilter').value;
+        const rows    = document.querySelectorAll('.q-row');
+        let visible   = 0;
+
+        rows.forEach(row => {
+            const matchSearch  = !search  || row.dataset.search.includes(search);
+            const matchSection = !section || row.dataset.section === section;
+            const show = matchSearch && matchSection;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        document.getElementById('visibleCount').textContent =
+            `${visible} of ${rows.length} questions`;
+    }
+
+    applyFilters(); // run on load
+</script>
+}

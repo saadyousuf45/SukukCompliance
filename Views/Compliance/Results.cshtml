@@ -1,0 +1,247 @@
+@model SukukCompliance.Models.ComplianceCheckResponse
+@{
+    ViewData["Title"] = $"Compliance Results — Check #{Model.CheckId}";
+    var summary = Model.Summary;
+
+    //double scoreColor(double s) => s >= 80 ? 0 : s >= 60 ? 1 : 2;
+    // 0=green 1=gold 2=red
+    string scoreClass = summary.Score >= 80 ? "badge-compliant"
+                      : summary.Score >= 60 ? "badge-review"
+                      : "badge-noncompliant";
+}
+
+<!-- Header -->
+<div style="display:flex; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
+    <a asp-action="Index" asp-controller="Compliance"
+       style="color:var(--slate-400); font-size:13px; display:flex; align-items:center; gap:5px;">
+        <i class="bi bi-arrow-left"></i> New Check
+    </a>
+    <span style="color:var(--navy-600);">/</span>
+    <span style="color:var(--white); font-weight:500;">Check #@Model.CheckId</span>
+
+    <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn-ghost" style="font-size:12px;" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+        </button>
+        <button class="btn-ghost" style="font-size:12px;" onclick="exportCsv()">
+            <i class="bi bi-download"></i> Export CSV
+        </button>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px;">@summary.Total</div>
+            <div class="stat-label">Total</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px; color:#4dd494;">@summary.Compliant</div>
+            <div class="stat-label">Compliant</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px; color:#e87070;">@summary.NonCompliant</div>
+            <div class="stat-label">Non-Compliant</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px; color:var(--gold-300);">@summary.NeedsReview</div>
+            <div class="stat-label">Needs Review</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px; color:var(--slate-400);">@summary.NotApplicable</div>
+            <div class="stat-label">N/A</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card" style="padding:16px 18px;">
+            <div class="stat-value" style="font-size:28px;">
+                <span class="badge-status @scoreClass" style="font-size:18px; padding:4px 10px;">
+                    @summary.Score.ToString("0.0")%
+                </span>
+            </div>
+            <div class="stat-label">Score</div>
+        </div>
+    </div>
+</div>
+
+<!-- Documents checked -->
+@if (summary.DocumentNames?.Any() == true)
+{
+    <div style="font-size:12px; color:var(--slate-400); margin-bottom:20px;
+                 display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <i class="bi bi-file-earmark-text"></i>
+        Documents checked:
+        @foreach (var name in summary.DocumentNames)
+        {
+            <span style="background:var(--navy-800); border:1px solid var(--navy-700);
+                          border-radius:4px; padding:2px 8px; color:var(--slate-300);">
+                @name
+            </span>
+        }
+    </div>
+}
+
+<!-- Filter Bar -->
+<div class="card" style="padding:14px 18px; margin-bottom:16px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:12px; color:var(--slate-400); margin-right:4px;">Filter:</span>
+        @foreach (var (label, val, cls) in new[]{
+            ("All",            "all",          "badge-na"),
+            ("Compliant",      "Compliant",    "badge-compliant"),
+            ("Non-Compliant",  "Non-Compliant","badge-noncompliant"),
+            ("Needs Review",   "Needs Review", "badge-review"),
+            ("N/A",            "N/A",          "badge-na")
+        })
+        {
+            <button class="filter-btn badge-status @cls"
+                    style="cursor:pointer; border:none; padding:4px 12px;"
+                    data-filter="@val" onclick="filterResults('@val')">
+                @label
+            </button>
+        }
+
+        <input type="text" id="searchInput"
+               class="form-control-dark" placeholder="Search questions…"
+               style="margin-left:auto; width:220px; padding:6px 10px; font-size:13px;"
+               oninput="filterResults(currentFilter)" />
+    </div>
+</div>
+
+<!-- Results Table -->
+<div class="card" style="padding:0; overflow:hidden;">
+    <table class="table-dark-custom" id="resultsTable">
+        <thead>
+            <tr>
+                <th style="width:70px;">ID</th>
+                <th>Section</th>
+                <th>Question</th>
+                <th style="width:130px;">Status</th>
+                <th style="width:80px;">Confidence</th>
+                <th style="width:50px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Results)
+            {
+                var badgeClass = r.Status switch {
+                    "Compliant"     => "badge-compliant",
+                    "Non-Compliant" => "badge-noncompliant",
+                    "Needs Review"  => "badge-review",
+                    _               => "badge-na"
+                };
+                <tr class="result-row" data-status="@r.Status">
+                    <td>
+                        <span style="font-family:var(--font-mono); font-size:12px;
+                                      color:var(--gold-300);">@r.QuestionId</span>
+                    </td>
+                    <td style="font-size:12px; color:var(--slate-400); white-space:nowrap;">
+                        @r.Subsection
+                    </td>
+                    <td style="font-size:13px;" class="q-text">@r.Question</td>
+                    <td>
+                        <span class="badge-status @badgeClass">@r.Status</span>
+                    </td>
+                    <td style="font-family:var(--font-mono); font-size:12px;
+                                color:var(--slate-400); text-align:center;">
+                        @r.Confidence.ToString("0.0")
+                    </td>
+                    <td>
+                        <button class="btn-ghost" style="font-size:11px; padding:3px 8px;"
+                                onclick="toggleReasoning(this)">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="reasoning-row" style="display:none;"
+                    data-status="@r.Status">
+                    <td colspan="6" style="padding:0 14px 14px 14px; background:var(--navy-900);">
+                        <div style="border-left:3px solid var(--navy-600);
+                                     padding:12px 16px; font-size:13px;
+                                     color:var(--slate-300); line-height:1.7;">
+                            @r.Reasoning
+                        </div>
+                        @if (r.Sources?.Any() == true)
+                        {
+                            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                                @foreach (var src in r.Sources)
+                                {
+                                    <span style="background:var(--navy-800);
+                                                  border:1px solid var(--navy-700);
+                                                  border-radius:4px; padding:2px 8px;
+                                                  font-size:11px; color:var(--slate-400);">
+                                        <i class="bi bi-bookmark"></i> @src
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    let currentFilter = 'all';
+
+    function filterResults(status) {
+        currentFilter = status;
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.result-row').forEach(row => {
+            const matchStatus = status === 'all' || row.dataset.status === status;
+            const matchSearch = !search ||
+                row.querySelector('.q-text').textContent.toLowerCase().includes(search) ||
+                row.cells[0].textContent.toLowerCase().includes(search);
+            const show = matchStatus && matchSearch;
+            row.style.display = show ? '' : 'none';
+            // hide paired reasoning row too
+            const next = row.nextElementSibling;
+            if (next?.classList.contains('reasoning-row')) {
+                if (!show) next.style.display = 'none';
+            }
+        });
+
+        // highlight active filter
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.style.opacity = b.dataset.filter === status ? '1' : '0.5';
+        });
+    }
+
+    function toggleReasoning(btn) {
+        const row = btn.closest('tr').nextElementSibling;
+        const visible = row.style.display !== 'none';
+        row.style.display = visible ? 'none' : 'table-row';
+        btn.innerHTML = visible
+            ? '<i class="bi bi-chevron-down"></i>'
+            : '<i class="bi bi-chevron-up"></i>';
+    }
+
+    function exportCsv() {
+        const rows = [['ID','Section','Question','Status','Confidence']];
+        document.querySelectorAll('.result-row').forEach(tr => {
+            rows.push([
+                tr.cells[0].textContent.trim(),
+                tr.cells[1].textContent.trim(),
+                tr.cells[2].textContent.trim(),
+                tr.cells[3].textContent.trim(),
+                tr.cells[4].textContent.trim()
+            ]);
+        });
+        const csv = rows.map(r => r.map(c => `"${c.replace(/"/g,'""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+        a.download = 'compliance_check_@(Model.CheckId).csv';
+        a.click();
+    }
+</script>
+}

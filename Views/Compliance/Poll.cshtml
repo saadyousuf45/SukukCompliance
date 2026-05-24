@@ -1,0 +1,187 @@
+@{
+    ViewData["Title"] = "Running Compliance Check";
+    var jobId = ViewBag.JobId as string;
+}
+
+<div style="max-width:620px; margin:0 auto; padding-top:32px;">
+
+    <div style="text-align:center; margin-bottom:28px;">
+        <div id="iconArea" style="font-size:56px; line-height:1;">⚙️</div>
+    </div>
+
+    <div style="text-align:center; margin-bottom:32px;">
+        <h1 id="statusTitle" style="font-size:22px; margin:0 0 10px;">
+            Running Compliance Check…
+        </h1>
+        <p id="statusDesc"
+           style="color:var(--slate-400); font-size:14px; margin:0; line-height:1.7;">
+            This may take several minutes. Keep this page open.
+        </p>
+    </div>
+
+    <div class="card" style="padding:24px;">
+
+        <div style="background:var(--navy-900); border-radius:6px;
+                     height:6px; overflow:hidden; margin-bottom:20px;">
+            <div id="progressBar"
+                 style="height:100%; width:4%; background:var(--gold-400);
+                         border-radius:6px; transition:width 0.8s ease;"></div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <tr style="border-bottom:1px solid var(--navy-700);">
+                <td style="padding:9px 0; color:var(--slate-400); width:130px;">Status</td>
+                <td style="padding:9px 0;">
+                    <span id="statusBadge" class="badge-status badge-processing">
+                        <i class="bi bi-hourglass-split"></i> Processing
+                    </span>
+                </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--navy-700);">
+                <td style="padding:9px 0; color:var(--slate-400);">Job ID</td>
+                <td style="padding:9px 0; font-family:var(--font-mono);
+                            font-size:12px; color:var(--slate-300);">@jobId</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--navy-700);">
+                <td style="padding:9px 0; color:var(--slate-400);">Started</td>
+                <td id="startedAt" style="padding:9px 0; color:var(--slate-300);">—</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--navy-700);">
+                <td style="padding:9px 0; color:var(--slate-400);">Elapsed</td>
+                <td id="elapsed"
+                    style="padding:9px 0; font-family:var(--font-mono);
+                            color:var(--slate-300);">0s</td>
+            </tr>
+            <tr>
+                <td style="padding:9px 0; color:var(--slate-400);">Poll count</td>
+                <td id="pollCount"
+                    style="padding:9px 0; font-family:var(--font-mono);
+                            color:var(--slate-300);">0</td>
+            </tr>
+        </table>
+
+        <div id="actionArea" style="margin-top:20px; display:none;"></div>
+    </div>
+
+    <div id="spinnerWrap" style="text-align:center; margin-top:24px;">
+        <div style="display:inline-flex; gap:6px; align-items:center;">
+            <span id="d1" style="width:8px; height:8px; border-radius:50%;
+                  background:var(--gold-400); display:inline-block; opacity:1;"></span>
+            <span id="d2" style="width:8px; height:8px; border-radius:50%;
+                  background:var(--gold-400); display:inline-block; opacity:0.5;"></span>
+            <span id="d3" style="width:8px; height:8px; border-radius:50%;
+                  background:var(--gold-400); display:inline-block; opacity:0.2;"></span>
+        </div>
+        <div id="pollMsg"
+             style="font-size:12px; color:var(--slate-400); margin-top:10px;">
+            Waiting for results…
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+    var JOB_ID       = '@jobId';
+    var startMs      = Date.now();
+    var pollCount    = 0;
+    var fakeProgress = 4;
+    var dotStep      = 0;
+
+    setInterval(function () {
+        var secs = Math.floor((Date.now() - startMs) / 1000);
+        document.getElementById('elapsed').textContent = secs + 's';
+    }, 1000);
+
+    setInterval(function () {
+        dotStep = (dotStep + 1) % 3;
+        var ids = ['d1', 'd2', 'd3'];
+        ids.forEach(function (id, i) {
+            var o = i === dotStep ? '1' : (i === (dotStep + 1) % 3 ? '0.5' : '0.2');
+            document.getElementById(id).style.opacity = o;
+        });
+    }, 400);
+
+    var progressTimer = setInterval(function () {
+        if (fakeProgress < 88) {
+            fakeProgress += Math.random() * 2.5;
+            document.getElementById('progressBar').style.width =
+                Math.min(fakeProgress, 88).toFixed(1) + '%';
+        }
+    }, 1500);
+
+    function setDone(checkId) {
+        clearInterval(progressTimer);
+        document.getElementById('progressBar').style.width = '100%';
+        document.getElementById('progressBar').style.background = 'var(--success)';
+        document.getElementById('iconArea').textContent = '\u2705';
+        document.getElementById('statusTitle').textContent = 'Check Complete!';
+        document.getElementById('statusDesc').textContent =
+            'Finished in ' + Math.floor((Date.now() - startMs) / 1000) + 's.';
+        document.getElementById('statusBadge').className = 'badge-status badge-compliant';
+        document.getElementById('statusBadge').innerHTML =
+            '<i class="bi bi-check-circle"></i> Completed';
+        document.getElementById('spinnerWrap').style.display = 'none';
+        var area = document.getElementById('actionArea');
+        area.style.display = 'block';
+        area.innerHTML =
+            '<a href="/Compliance/Results/' + checkId + '" ' +
+            'class="btn-gold w-100" ' +
+            'style="display:block;text-align:center;padding:12px;font-size:15px;">' +
+            '<i class="bi bi-bar-chart-line me-2"></i>View Results</a>';
+    }
+
+    function setFailed(msg) {
+        clearInterval(progressTimer);
+        document.getElementById('progressBar').style.background = 'var(--danger)';
+        document.getElementById('iconArea').textContent = '\u274C';
+        document.getElementById('statusTitle').textContent = 'Check Failed';
+        document.getElementById('statusDesc').textContent = msg || 'An error occurred.';
+        document.getElementById('statusBadge').className = 'badge-status badge-noncompliant';
+        document.getElementById('statusBadge').innerHTML =
+            '<i class="bi bi-x-circle"></i> Failed';
+        document.getElementById('spinnerWrap').style.display = 'none';
+        var area = document.getElementById('actionArea');
+        area.style.display = 'block';
+        area.innerHTML =
+            '<a href="/Compliance" class="btn-ghost w-100" ' +
+            'style="display:block;text-align:center;padding:10px;">' +
+            '<i class="bi bi-arrow-left me-1"></i>Try Again</a>';
+    }
+
+    function poll() {
+        pollCount++;
+        document.getElementById('pollCount').textContent = pollCount;
+        document.getElementById('pollMsg').textContent =
+            'Polling\u2026 (attempt ' + pollCount + ')';
+
+        fetch('/Compliance/JobStatus?jobId=' + encodeURIComponent(JOB_ID))
+            .then(function (r) {
+                if (!r.ok) { throw new Error('HTTP ' + r.status); }
+                return r.json();
+            })
+            .then(function (data) {
+                if (data.startedAt) {
+                    document.getElementById('startedAt').textContent =
+                        new Date(data.startedAt).toLocaleTimeString();
+                }
+                if (data.status === 'completed') {
+                    var checkId = (data.result && data.result.checkId)
+                        ? data.result.checkId : 0;
+                    setDone(checkId);
+                } else if (data.status === 'failed') {
+                    setFailed(data.error || 'Unknown error');
+                } else {
+                    setTimeout(poll, 4000);
+                }
+            })
+            .catch(function (err) {
+                document.getElementById('pollMsg').textContent =
+                    'Retrying\u2026 (' + err.message + ')';
+                setTimeout(poll, 6000);
+            });
+    }
+
+    setTimeout(poll, 3000);
+</script>
+}

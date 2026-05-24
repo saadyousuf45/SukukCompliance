@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div style="max-width:560px; margin:60px auto; text-align:center;">
+    <div style="font-size:72px; margin-bottom:16px;">⚠️</div>
+    <h1 style="font-size:24px; margin-bottom:10px;">Something went wrong</h1>
+    <p style="color:var(--slate-400); font-size:14px; margin-bottom:28px; line-height:1.7;">
+        An unexpected error occurred. If this keeps happening, check that the
+        Flask API is reachable and review the application logs.
+    </p>
+    <a asp-controller="Home" asp-action="Index" class="btn-gold"
+       style="display:inline-block; padding:10px 24px;">
+        <i class="bi bi-house me-1"></i> Back to Dashboard
+    </a>
+</div>

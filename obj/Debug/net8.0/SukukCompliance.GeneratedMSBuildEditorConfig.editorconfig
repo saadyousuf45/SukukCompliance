@@ -1,0 +1,83 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = SukukCompliance
+build_property.RootNamespace = SukukCompliance
+build_property.ProjectDir = /media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = true
+build_property.MSBuildProjectDirectory = /media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance
+build_property._RazorSourceGeneratorDebug = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Admin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Checklist/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hlY2tsaXN0L0VkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Checklist/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2hlY2tsaXN0L0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Compliance/History.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ29tcGxpYW5jZS9IaXN0b3J5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Compliance/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ29tcGxpYW5jZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Compliance/Poll.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ29tcGxpYW5jZS9Qb2xsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Compliance/Results.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ29tcGxpYW5jZS9SZXN1bHRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Documents/Chat.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRG9jdW1lbnRzL0NoYXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Documents/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRG9jdW1lbnRzL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Shared/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WaWV3SW1wb3J0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/Shared/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WaWV3U3RhcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/media/saadi/Drive/AAOIFI/docling-parser/SukukuCompliance/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

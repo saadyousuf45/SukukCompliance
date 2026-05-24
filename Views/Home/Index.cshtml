@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var health = ViewBag.Health as Dictionary<string, object?>;
+    var docCount = (int)(ViewBag.DocumentCount ?? 0);
+    var stats = ViewBag.ChecklistStats as SukukCompliance.Models.ChecklistStats;
+}
+
+<div class="row g-4 mb-4">
+
+    <!-- Stat: Documents -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <i class="bi bi-file-earmark-text stat-icon"></i>
+            <div class="stat-value">@docCount</div>
+            <div class="stat-label">Documents Indexed</div>
+        </div>
+    </div>
+
+    <!-- Stat: Active Questions -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <i class="bi bi-list-check stat-icon"></i>
+            <div class="stat-value">@(stats?.Active ?? 0)</div>
+            <div class="stat-label">Active Checklist Questions</div>
+        </div>
+    </div>
+
+    <!-- Stat: Total Questions -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <i class="bi bi-clipboard2 stat-icon"></i>
+            <div class="stat-value">@(stats?.Total ?? 0)</div>
+            <div class="stat-label">Total Questions (SS-62)</div>
+        </div>
+    </div>
+
+    <!-- Stat: API Status -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <i class="bi bi-activity stat-icon"></i>
+            @{
+                var apiStatus = health?.GetValueOrDefault("status")?.ToString() ?? "unknown";
+                var isHealthy = apiStatus == "healthy";
+            }
+            <div class="stat-value" style="font-size:20px; padding-top:6px;
+                color: @(isHealthy ? "var(--success)" : "var(--danger)")">
+                @(isHealthy ? "Online" : "Offline")
+            </div>
+            <div class="stat-label">Flask API Status</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Quick Actions -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header-custom">
+                <h2 class="card-title"><i class="bi bi-lightning-charge me-2" style="color:var(--gold-400)"></i>Quick Actions</h2>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+
+                <a asp-controller="Documents" asp-action="Index"
+                   style="display:flex; align-items:center; gap:14px;
+                          background:var(--navy-900); border:1px solid var(--navy-700);
+                          border-radius:var(--radius); padding:14px 18px;
+                          color:var(--slate-300); transition:all 0.18s;">
+                    <div style="width:36px;height:36px;border-radius:7px;
+                                background:rgba(212,168,67,0.12);
+                                display:flex;align-items:center;justify-content:center;
+                                color:var(--gold-400);font-size:18px;flex-shrink:0;">
+                        <i class="bi bi-cloud-upload"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:500;color:var(--white);font-size:13.5px;">Upload Document</div>
+                        <div style="font-size:12px;color:var(--slate-400);">Add a new Sukuk prospectus or deed</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--navy-600)"></i>
+                </a>
+
+                <a asp-controller="Compliance" asp-action="Index"
+                   style="display:flex; align-items:center; gap:14px;
+                          background:var(--navy-900); border:1px solid var(--navy-700);
+                          border-radius:var(--radius); padding:14px 18px;
+                          color:var(--slate-300); transition:all 0.18s;">
+                    <div style="width:36px;height:36px;border-radius:7px;
+                                background:rgba(42,173,110,0.1);
+                                display:flex;align-items:center;justify-content:center;
+                                color:#4dd494;font-size:18px;flex-shrink:0;">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:500;color:var(--white);font-size:13.5px;">Run Compliance Check</div>
+                        <div style="font-size:12px;color:var(--slate-400);">Check documents against AAOIFI SS-62</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--navy-600)"></i>
+                </a>
+
+                <a asp-controller="Checklist" asp-action="Index"
+                   style="display:flex; align-items:center; gap:14px;
+                          background:var(--navy-900); border:1px solid var(--navy-700);
+                          border-radius:var(--radius); padding:14px 18px;
+                          color:var(--slate-300); transition:all 0.18s;">
+                    <div style="width:36px;height:36px;border-radius:7px;
+                                background:rgba(58,143,212,0.1);
+                                display:flex;align-items:center;justify-content:center;
+                                color:#60aadf;font-size:18px;flex-shrink:0;">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:500;color:var(--white);font-size:13.5px;">Manage Checklist</div>
+                        <div style="font-size:12px;color:var(--slate-400);">Add, edit or toggle SS-62 questions</div>
+                    </div>
+                    <i class="bi bi-chevron-right ms-auto" style="color:var(--navy-600)"></i>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- API Health Detail -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header-custom">
+                <h2 class="card-title"><i class="bi bi-heart-pulse me-2" style="color:var(--gold-400)"></i>API Health</h2>
+                <button class="btn-ghost" onclick="location.reload()" style="font-size:12px;">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+
+            @if (health != null)
+            {
+                <table class="table-dark-custom">
+                    <tbody>
+                        @foreach (var kv in health)
+                        {
+                            <tr>
+                                <td style="width:160px; color:var(--slate-400); font-size:12px;
+                                           text-transform:uppercase; letter-spacing:0.05em;
+                                           font-weight:500;">
+                                    @kv.Key
+                                </td>
+                                <td style="font-family:var(--font-mono); font-size:13px;">
+                                    @if (kv.Key == "status")
+                                    {
+                                        <span class="badge-status @(kv.Value?.ToString() == "healthy" ? "badge-compliant" : "badge-noncompliant")">
+                                            <i class="bi @(kv.Value?.ToString() == "healthy" ? "bi-check-circle" : "bi-x-circle")"></i>
+                                            @kv.Value
+                                        </span>
+                                    }
+                                    else if (kv.Key == "pgvector")
+                                    {
+                                        var val = kv.Value?.ToString()?.ToLower();
+                                        <span class="badge-status @(val == "true" ? "badge-compliant" : "badge-na")">
+                                            @(val == "true" ? "enabled" : "disabled")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:var(--slate-300);">@kv.Value</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div style="text-align:center; padding:30px; color:var(--slate-400);">
+                    <i class="bi bi-wifi-off" style="font-size:32px; display:block; margin-bottom:10px;"></i>
+                    Cannot reach the Flask API. Make sure it is running on
+                    <code style="color:var(--gold-300);">localhost:5000</code>.
+                </div>
+            }
+        </div>
+
+        <!-- Checklist section breakdown -->
+        @if (stats?.BySection?.Any() == true)
+        {
+            <div class="card">
+                <div class="card-header-custom">
+                    <h2 class="card-title"><i class="bi bi-bar-chart me-2" style="color:var(--gold-400)"></i>Questions by Section</h2>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    @foreach (var grp in stats.BySection)
+{
+    <div style="background:var(--navy-900); border:1px solid var(--navy-700);
+                 border-radius:6px; padding:8px 14px; min-width:80px; text-align:center;">
+        <div style="font-family:var(--font-display);font-size:20px;
+                    font-weight:600;color:var(--gold-300);">
+            @grp.Value
+        </div>
+        <div style="font-size:11px; color:var(--slate-400);
+                    text-transform:uppercase; letter-spacing:0.06em;">
+            @grp.Key
+        </div>
+    </div>
+}
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
