@@ -1,0 +1,111 @@
+@model SukukCompliance.Models.DocumentDetail
+@{
+    ViewData["Title"] = $"Document #{Model.DocumentId}";
+}
+
+<div style="max-width:900px; margin:0 auto;">
+
+    <!-- Breadcrumb -->
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
+        <a asp-action="Index" asp-controller="Documents"
+           style="color:var(--slate-400); font-size:13px; display:flex; align-items:center; gap:5px;">
+            <i class="bi bi-arrow-left"></i> Documents
+        </a>
+        <span style="color:var(--navy-600);">/</span>
+        <i class="bi bi-file-earmark-text" style="color:var(--gold-400);"></i>
+        <span style="color:var(--white); font-weight:500; font-size:13.5px;">
+            Document #@Model.DocumentId
+        </span>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <div class="stat-card">
+                <i class="bi bi-hash stat-icon"></i>
+                <div class="stat-value">@Model.DocumentId</div>
+                <div class="stat-label">Document ID</div>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="stat-card">
+                <i class="bi bi-puzzle stat-icon"></i>
+                <div class="stat-value">@Model.ChunkCount</div>
+                <div class="stat-label">Total Chunks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex; gap:8px; margin-bottom:20px;">
+        <a asp-action="Chat" asp-controller="Documents" asp-route-id="@Model.DocumentId"
+           class="btn-gold" style="font-size:13px;">
+            <i class="bi bi-chat-dots me-1"></i> Chat with Document
+        </a>
+        <a asp-action="History" asp-controller="Compliance" asp-route-docId="@Model.DocumentId"
+           class="btn-ghost" style="font-size:13px;">
+            <i class="bi bi-clock-history me-1"></i> Compliance History
+        </a>
+    </div>
+
+    <!-- Chunks Preview -->
+    <div class="card">
+        <div class="card-header-custom">
+            <h2 class="card-title">
+                <i class="bi bi-list-ol me-2" style="color:var(--gold-400)"></i>
+                Chunk Preview
+                <span style="font-family:var(--font-body); font-size:12px;
+                             font-weight:400; color:var(--slate-400); margin-left:8px;">
+                    Showing @Model.Chunks.Count of @Model.ChunkCount chunks
+                </span>
+            </h2>
+        </div>
+
+        @if (!Model.Chunks.Any())
+        {
+            <div style="text-align:center; padding:40px 24px; color:var(--slate-400);">
+                <i class="bi bi-inbox" style="font-size:36px; display:block; margin-bottom:12px;
+                                               color:var(--navy-600);"></i>
+                <div style="font-weight:500; color:var(--slate-300); margin-bottom:6px;">
+                    No chunks available
+                </div>
+                <div style="font-size:13px;">
+                    This document has not been processed into chunks yet.
+                </div>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                @foreach (var chunk in Model.Chunks)
+                {
+                    <div style="background:var(--navy-900); border:1px solid var(--navy-700);
+                                 border-radius:var(--radius); padding:16px;">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                            <span style="font-family:var(--font-mono); font-size:11px;
+                                          color:var(--gold-300); background:var(--navy-800);
+                                          border:1px solid var(--navy-700);
+                                          border-radius:4px; padding:2px 8px;">
+                                Chunk #@chunk.Id
+                            </span>
+                            @if (chunk.PageNumber.HasValue)
+                            {
+                                <span style="font-size:11px; color:var(--slate-400);">
+                                    <i class="bi bi-file-earmark"></i> Page @chunk.PageNumber
+                                </span>
+                            }
+                            @if (!string.IsNullOrEmpty(chunk.SectionHeading))
+                            {
+                                <span style="font-size:11px; color:var(--slate-400);">
+                                    <i class="bi bi-bookmark"></i> @chunk.SectionHeading
+                                </span>
+                            }
+                        </div>
+                        <div style="font-size:13px; color:var(--slate-300); line-height:1.7;
+                                     white-space:pre-wrap; word-break:break-word;">@chunk.Text</div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
